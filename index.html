@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Central de Ingenios SA — Transformación Comercial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #0070D2;
+    --accent: #00A1E0;
+    --dark: #0a0f1e;
+    --dark2: #111827;
+    --light: #f8fafc;
+    --light2: #eef2f7;
+    --red: #ef4444;
+    --green: #22c55e;
+    --glass: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.12);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--dark); color: #fff; overflow-x: hidden; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(10,15,30,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-logo { font-size: 1rem; font-weight: 700; letter-spacing: .02em; }
+  .nav-logo span { color: var(--accent); }
+  .progress-bar {
+    position: fixed; top: 64px; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    z-index: 101; transition: width .1s linear;
+  }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,.7); text-decoration: none; font-size: .85rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .burger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: .3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 6rem 2rem 4rem;
+    background: radial-gradient(ellipse at 60% 40%, rgba(0,112,210,.18) 0%, transparent 70%),
+                radial-gradient(ellipse at 20% 80%, rgba(0,161,224,.12) 0%, transparent 60%),
+                var(--dark);
+  }
+  #particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--accent); opacity: .15;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: .15; }
+    90% { opacity: .1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+  .hero-content { position: relative; z-index: 2; text-align: center; max-width: 800px; }
+  .hero-badge {
+    display: inline-block; padding: .4rem 1.2rem; border-radius: 100px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    font-size: .78rem; font-weight: 600; color: var(--accent);
+    letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+  .hero-title .grad {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub { font-size: 1.15rem; color: rgba(255,255,255,.65); max-width: 580px; margin: 0 auto 2.5rem; line-height: 1.7; }
+  .hero-pills { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  .pill {
+    padding: .45rem 1rem; border-radius: 100px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    font-size: .82rem; font-weight: 500; color: rgba(255,255,255,.8);
+  }
+
+  /* ── PERSONAS ── */
+  #personas { padding: 6rem 2rem; background: var(--light); }
+  #personas h2 { text-align: center; font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--dark); margin-bottom: .75rem; }
+  #personas .section-sub { text-align: center; color: #64748b; margin-bottom: 3.5rem; font-size: 1rem; }
+  .personas-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+  .persona-card {
+    background: #fff; border-radius: 16px; padding: 2rem 1.5rem;
+    border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .persona-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .persona-name { font-weight: 700; color: var(--dark); font-size: 1rem; }
+  .persona-role { font-size: .8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .persona-quote { font-size: .9rem; color: #475569; line-height: 1.65; font-style: italic; }
+  .persona-quote::before { content: '"'; color: var(--accent); font-size: 1.4rem; line-height: 0; vertical-align: -.3em; margin-right: .2rem; }
+
+  /* ── HOOK ── */
+  #hook {
+    padding: 6rem 2rem; text-align: center;
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,.05);
+  }
+  #hook h2 { font-size: clamp(1.8rem,4vw,3rem); font-weight: 800; line-height: 1.2; max-width: 700px; margin: 0 auto 1.5rem; }
+  #hook h2 em { font-style: normal; color: var(--accent); }
+  #hook p { color: rgba(255,255,255,.6); font-size: 1.05rem; max-width: 540px; margin: 0 auto 2.5rem; line-height: 1.7; }
+  .hook-pills { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .hook-pill {
+    padding: .6rem 1.2rem; border-radius: 8px;
+    background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3);
+    color: #fca5a5; font-size: .85rem; font-weight: 600;
+    display: flex; align-items: center; gap: .5rem;
+  }
+
+  /* ── STRUGGLE ── */
+  #struggle { padding: 6rem 2rem; background: var(--light2); }
+  #struggle h2 { text-align: center; font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--dark); margin-bottom: .75rem; }
+  #struggle .section-sub { text-align: center; color: #64748b; margin-bottom: 3.5rem; }
+  .struggle-grid { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.4rem; }
+  .struggle-item { background: #fff; border-radius: 12px; padding: 1.5rem; border: 1px solid #e2e8f0; }
+  .struggle-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+  .struggle-label { font-weight: 700; color: var(--dark); font-size: .95rem; }
+  .struggle-tag { font-size: .75rem; font-weight: 700; padding: .25rem .7rem; border-radius: 100px; background: rgba(239,68,68,.1); color: var(--red); }
+  .bar-track { height: 8px; background: #f1f5f9; border-radius: 100px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--red), #f97316); width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .struggle-desc { margin-top: .75rem; font-size: .85rem; color: #64748b; line-height: 1.6; }
+
+  /* ── SHIFT ── */
+  #shift {
+    padding: 6rem 2rem;
+    background: radial-gradient(ellipse at 70% 30%, rgba(0,112,210,.15) 0%, transparent 60%),
+                var(--dark);
+  }
+  #shift h2 { text-align: center; font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; margin-bottom: .75rem; }
+  #shift .section-sub { text-align: center; color: rgba(255,255,255,.6); margin-bottom: 3.5rem; }
+  .shift-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; max-width: 1000px; margin: 0 auto; }
+  .shift-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 1.75rem 1.5rem;
+    backdrop-filter: blur(20px);
+  }
+  .shift-icon { width: 44px; height: 44px; margin-bottom: 1rem; }
+  .shift-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; color: #fff; }
+  .shift-card p { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.6; }
+
+  /* ── RESOLUTION ── */
+  #resolution { padding: 6rem 2rem; background: var(--light); }
+  #resolution h2 { text-align: center; font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; color: var(--dark); margin-bottom: .75rem; }
+  #resolution .section-sub { text-align: center; color: #64748b; margin-bottom: 3.5rem; }
+  .resolution-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+  .resolution-card {
+    background: linear-gradient(135deg, rgba(0,112,210,.06), rgba(0,161,224,.04));
+    border: 1px solid rgba(0,112,210,.15);
+    border-radius: 16px; padding: 2rem 1.5rem;
+  }
+  .res-avatar {
+    width: 48px; height: 48px; border-radius: 50%; margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .res-name { font-weight: 700; color: var(--dark); font-size: .95rem; margin-bottom: .25rem; }
+  .res-role { font-size: .78rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .75rem; }
+  .res-quote { font-size: .9rem; color: #334155; line-height: 1.65; font-style: italic; }
+  .res-quote::before { content: '"'; color: var(--green); font-size: 1.4rem; line-height: 0; vertical-align: -.3em; margin-right: .2rem; }
+
+  /* ── IMPACT ── */
+  #impact {
+    padding: 6rem 2rem; text-align: center;
+    background: var(--dark2);
+  }
+  #impact h2 { font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 800; margin-bottom: .75rem; }
+  #impact .section-sub { color: rgba(255,255,255,.6); margin-bottom: 3.5rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; max-width: 960px; margin: 0 auto; }
+  .stat-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 2rem 1rem;
+    backdrop-filter: blur(20px);
+  }
+  .stat-num {
+    font-size: clamp(2rem,4vw,3rem); font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: .5rem;
+  }
+  .stat-label { font-size: .82rem; color: rgba(255,255,255,.6); line-height: 1.5; }
+
+  /* ── CTA ── */
+  #cta {
+    padding: 8rem 2rem; text-align: center;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,112,210,.2) 0%, transparent 70%), var(--dark);
+  }
+  #cta h2 { font-size: clamp(2rem,4vw,3rem); font-weight: 800; margin-bottom: 1rem; }
+  #cta h2 .grad {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  #cta p { color: rgba(255,255,255,.6); max-width: 500px; margin: 0 auto 2.5rem; font-size: 1rem; line-height: 1.7; }
+  .cta-btn {
+    display: inline-block; padding: 1rem 2.5rem; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; font-size: 1rem; font-weight: 700; text-decoration: none;
+    border: none; cursor: not-allowed; opacity: .6;
+    position: relative;
+  }
+  .cta-btn::after {
+    content: "Próximamente";
+    position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.85); color: #fff; font-size: .75rem; padding: .35rem .75rem;
+    border-radius: 6px; white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+  }
+  .cta-btn:hover::after { opacity: 1; }
+  .cta-note { margin-top: 1.25rem; font-size: .85rem; color: rgba(255,255,255,.4); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 1.5rem 2rem; text-align: center;
+    border-top: 1px solid rgba(255,255,255,.07);
+    font-size: .8rem; color: rgba(255,255,255,.3);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .shift-grid { grid-template-columns: repeat(2,1fr); }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 640px) {
+    .personas-grid, .resolution-grid, .shift-grid, .stats-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--dark2); padding: 1.5rem; gap: 1.25rem; border-bottom: 1px solid var(--glass-border); }
+    .nav-links.open { display: flex; }
+    .burger { display: flex; }
+  }
+
+  /* ── GSAP INIT STATES ── */
+  .fade-up { opacity: 0; transform: translateY(40px); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Central de Ingenios <span>× Salesforce</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#personas">El equipo</a></li>
+    <li><a href="#struggle">El reto</a></li>
+    <li><a href="#shift">La solución</a></li>
+    <li><a href="#impact">Impacto</a></li>
+    <li><a href="#cta">Siguiente paso</a></li>
+  </ul>
+  <div class="burger" id="burger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge fade-up">Propuesta personalizada · 2026</div>
+    <h1 class="hero-title">Una plataforma a la medida de<br/>
+      <span class="grad">Central de Ingenios</span></h1>
+    <p class="hero-sub fade-up">
+      110 asesores en campo merecen una herramienta que crezca con el negocio, sin depender de un proveedor para cada cambio.
+    </p>
+    <div class="hero-pills fade-up">
+      <span class="pill">Venta en ruta</span>
+      <span class="pill">Integración SAP</span>
+      <span class="pill">Analítica comercial</span>
+      <span class="pill">Personalización propia</span>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONAS -->
+<section id="personas">
+  <h2>Los protagonistas de esta historia</h2>
+  <p class="section-sub fade-up">Entendemos quién está en la sala y qué los preocupa</p>
+  <div class="personas-grid">
+
+    <div class="persona-card fade-up">
+      <div class="persona-avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="persona-name">Marlon</div>
+        <div class="persona-role">Gerente de TI</div>
+      </div>
+      <p class="persona-quote">Cada vez que necesitamos un cambio en XSales, tenemos que esperar semanas y pagar por ello. No podemos movernos a la velocidad del negocio.</p>
+    </div>
+
+    <div class="persona-card fade-up">
+      <div class="persona-avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="persona-name">Allan</div>
+        <div class="persona-role">Gerente Comercial</div>
+      </div>
+      <p class="persona-quote">Sé que Salesforce es una solución poderosa, pero necesito entender el retorno antes de justificar la inversión.</p>
+    </div>
+
+    <div class="persona-card fade-up">
+      <div class="persona-avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="persona-name">Carlos</div>
+        <div class="persona-role">Asesor de Ventas en Campo</div>
+      </div>
+      <p class="persona-quote">A veces el sistema no me deja registrar una venta porque falla el geofencing y tengo que esperar aprobación. El cliente ya se fue.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOOK -->
+<section id="hook">
+  <h2>El mercado no espera.<br/><em>¿Tu plataforma tampoco debería hacerlo.</em></h2>
+  <p class="fade-up">XSales fue un buen comienzo. Pero cuando cada mejora depende de una solicitud al proveedor, el negocio se frena antes de arrancar.</p>
+  <div class="hook-pills fade-up">
+    <div class="hook-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Semanas para cada cambio
+    </div>
+    <div class="hook-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Cero visibilidad en tiempo real
+    </div>
+    <div class="hook-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Dependencia total del proveedor
+    </div>
+  </div>
+</section>
+
+<!-- STRUGGLE -->
+<section id="struggle">
+  <h2>Así se ve el día a día hoy</h2>
+  <p class="section-sub fade-up">Los puntos de fricción que nos compartieron — sin filtros</p>
+  <div class="struggle-grid">
+
+    <div class="struggle-item fade-up">
+      <div class="struggle-header">
+        <span class="struggle-label">Tiempo para incorporar nueva funcionalidad</span>
+        <span class="struggle-tag">SEMANAS</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-width="88"></div></div>
+      <p class="struggle-desc">Cada requerimiento implica solicitar un desarrollo al proveedor, recibir propuesta económica y esperar. No hay autonomía.</p>
+    </div>
+
+    <div class="struggle-item fade-up">
+      <div class="struggle-header">
+        <span class="struggle-label">Visibilidad de ventas en tiempo real</span>
+        <span class="struggle-tag">NINGUNA</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-width="95"></div></div>
+      <p class="struggle-desc">Reportes bajo pedido al proveedor. Cuando llegan, los datos ya son historia, no palanca de decisión.</p>
+    </div>
+
+    <div class="struggle-item fade-up">
+      <div class="struggle-header">
+        <span class="struggle-label">Autonomía para generar reportes</span>
+        <span class="struggle-tag">BAJA</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-width="80"></div></div>
+      <p class="struggle-desc">Sin capacidad interna para crear dashboards por vendedor, zona o región sin intervención externa.</p>
+    </div>
+
+    <div class="struggle-item fade-up">
+      <div class="struggle-header">
+        <span class="struggle-label">Flexibilidad de integración con SAP</span>
+        <span class="struggle-tag">LIMITADA</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-width="72"></div></div>
+      <p class="struggle-desc">La integración entre XSales y SAP funciona, pero ampliarla o ajustarla es costoso y lento.</p>
+    </div>
+
+    <div class="struggle-item fade-up">
+      <div class="struggle-header">
+        <span class="struggle-label">Agilidad en campo (geofencing, impresoras)</span>
+        <span class="struggle-tag">CRÍTICA</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-width="91"></div></div>
+      <p class="struggle-desc">Cambiar una impresora requirió validar compatibilidad con XSales. El proceso fue tan complejo que desistieron del cambio.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- SHIFT -->
+<section id="shift">
+  <h2>Con Salesforce, Central de Ingenios <span style="background:linear-gradient(135deg,#0070D2,#00A1E0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">toma el control</span></h2>
+  <p class="section-sub fade-up">Sales Cloud + MuleSoft — configurado para su operación, no para la genérica</p>
+  <div class="shift-grid">
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <rect x="6" y="6" width="32" height="32" rx="6"/>
+        <path d="M14 22h16M14 28h10M14 16h16"/>
+      </svg>
+      <h3>Personalización sin proveedor</h3>
+      <p>Flow Builder, Apex y AppExchange: configure flujos, aprobaciones y formularios desde adentro, sin ticket ni presupuesto extra.</p>
+    </div>
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <circle cx="22" cy="22" r="14"/>
+        <path d="M22 12v10l6 4"/>
+      </svg>
+      <h3>Integración robusta con SAP</h3>
+      <p>MuleSoft conecta pedidos, facturación e inventario con SAP en tiempo real — y escala sin reescribir la integración.</p>
+    </div>
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <polyline points="6,32 16,20 24,26 34,12 38,16"/>
+        <circle cx="6" cy="32" r="2" fill="#00A1E0"/>
+        <circle cx="38" cy="12" r="2" fill="#00A1E0"/>
+      </svg>
+      <h3>Analítica en tiempo real</h3>
+      <p>Dashboards nativos por vendedor, zona y ruta. La gerencia ve lo que pasa hoy, no la semana que viene.</p>
+    </div>
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <path d="M22 4C12.06 4 4 12.06 4 22s8.06 18 18 18 18-8.06 18-18S31.94 4 22 4z"/>
+        <path d="M22 14v8l5 5"/>
+      </svg>
+      <h3>Geofencing y rutas configurables</h3>
+      <p>Validación de ubicación, seguimiento de rutas y flujos de aprobación de excepciones — todo ajustable sin proveedor.</p>
+    </div>
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <rect x="8" y="16" width="12" height="20" rx="2"/>
+        <rect x="24" y="8" width="12" height="28" rx="2"/>
+        <line x1="8" y1="40" x2="36" y2="40"/>
+      </svg>
+      <h3>Plataforma que escala</h3>
+      <p>Desde 110 asesores hasta expansión regional — sin cambiar de plataforma ni volver a empezar.</p>
+    </div>
+
+    <div class="shift-card fade-up">
+      <svg class="shift-icon" viewBox="0 0 44 44" fill="none" stroke="#00A1E0" stroke-width="1.5">
+        <circle cx="14" cy="22" r="6"/>
+        <circle cx="30" cy="14" r="6"/>
+        <circle cx="30" cy="30" r="6"/>
+        <line x1="20" y1="22" x2="24" y2="16.5"/>
+        <line x1="20" y1="22" x2="24" y2="27.5"/>
+      </svg>
+      <h3>Nuevo cliente desde campo</h3>
+      <p>El asesor crea el cliente desde móvil, pasa por validaciones automáticas y aterriza en SAP — sin fricción manual.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- RESOLUTION -->
+<section id="resolution">
+  <h2>Así se ve el día a día con la plataforma correcta</h2>
+  <p class="section-sub fade-up">Mismas personas. Diferente historia.</p>
+  <div class="resolution-grid">
+
+    <div class="resolution-card fade-up">
+      <div class="res-avatar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/>
+        </svg>
+      </div>
+      <div class="res-name">Marlon</div>
+      <div class="res-role">Gerente de TI</div>
+      <p class="res-quote">Ahora mi equipo configura los flujos y aprobaciones sin esperar al proveedor. Desplegamos en días, no en meses.</p>
+    </div>
+
+    <div class="resolution-card fade-up">
+      <div class="res-avatar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="res-name">Allan</div>
+      <div class="res-role">Gerente Comercial</div>
+      <p class="res-quote">Tengo visibilidad de cada venta en el momento que ocurre. Por primera vez puedo tomar decisiones con datos del día.</p>
+    </div>
+
+    <div class="resolution-card fade-up">
+      <div class="res-avatar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+      </div>
+      <div class="res-name">Carlos</div>
+      <div class="res-role">Asesor de Ventas en Campo</div>
+      <p class="res-quote">Si hay una excepción, el flujo de aprobación corre en segundos desde mi celular. El cliente sigue ahí y yo cierro la venta.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <h2>Los números que lo respaldan</h2>
+  <p class="section-sub fade-up">Benchmarks de clientes Salesforce en industrias similares</p>
+  <div class="stats-grid">
+    <div class="stat-card fade-up">
+      <div class="stat-num" data-target="110" data-suffix="">0</div>
+      <div class="stat-label">asesores de ventas conectados en campo</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-num" data-target="30" data-suffix="%">0%</div>
+      <div class="stat-label">reducción promedio en tiempo de ciclo de ventas</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-num" data-target="5" data-suffix="x">0x</div>
+      <div class="stat-label">más velocidad para incorporar nuevas funcionalidades</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-num" data-target="25" data-suffix="%">0%</div>
+      <div class="stat-label">incremento en productividad comercial</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2>¿Listo para la <span class="grad">siguiente conversación</span>?</h2>
+  <p class="fade-up">Salesforce preparará una demo personalizada enfocada en los procesos de Central de Ingenios — no una demo genérica.</p>
+  <button class="cta-btn fade-up" disabled>Agendemos una sesión</button>
+  <p class="cta-note fade-up">Próximos pasos: sesión con gerencia comercial → demo personalizada → evaluación</p>
+</section>
+
+<footer>
+  © 2026 Salesforce · Propuesta preparada para Central de Ingenios SA
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // PROGRESS BAR
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrolled / total * 100) + '%';
+  });
+
+  // BURGER MENU
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  // PARTICLES
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    const size = Math.random() * 6 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      animation-duration:${Math.random() * 15 + 8}s;
+      animation-delay:${Math.random() * 10}s;
+      background:${Math.random() > .5 ? '#0070D2' : '#00A1E0'};
+    `;
+    container.appendChild(p);
+  }
+
+  // GSAP FADE-UP
+  gsap.utils.toArray('.fade-up').forEach(el => {
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: .8, ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+    });
+  });
+
+  // STRUGGLE BARS
+  gsap.utils.toArray('.bar-fill').forEach(bar => {
+    ScrollTrigger.create({
+      trigger: bar, start: 'top 90%', once: true,
+      onEnter: () => { bar.style.width = bar.dataset.width + '%'; }
+    });
+  });
+
+  // COUNT-UP
+  gsap.utils.toArray('.stat-num').forEach(el => {
+    const target = +el.dataset.target;
+    const suffix = el.dataset.suffix || '';
+    ScrollTrigger.create({
+      trigger: el, start: 'top 90%', once: true,
+      onEnter: () => {
+        let count = 0;
+        const step = target / 60;
+        const interval = setInterval(() => {
+          count = Math.min(count + step, target);
+          el.textContent = Math.round(count) + suffix;
+          if (count >= target) clearInterval(interval);
+        }, 16);
+      }
+    });
+  });
+</script>
+</body>
+</html>
